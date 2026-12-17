@@ -7,7 +7,6 @@ using namespace std;
 
 struct Expediente { int numero; string solicitante; string asunto; };
 
-// Lee un entero; repite si se escribe texto
 int leerEntero(const string &msg) {
     int x;
     cout << msg;
@@ -33,7 +32,6 @@ void mostrar(const Expediente &e) {
          << " | " << e.asunto << endl;
 }
 
-// COLA (FIFO): el primer expediente que llega se atiende primero
 void registrar(queue<Expediente> &pendientes, int &correlativo) {
     Expediente e;
     e.numero = correlativo++;
@@ -43,7 +41,6 @@ void registrar(queue<Expediente> &pendientes, int &correlativo) {
     cout << "Registrado con el numero " << e.numero << endl;
 }
 
-// Sale de la cola y entra a la pila de atendidos
 void atender(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     if (pendientes.empty()) { cout << "No hay pendientes" << endl; return; }
     Expediente e = pendientes.front();
@@ -53,12 +50,10 @@ void atender(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     mostrar(e);
 }
 
-// PILA (LIFO): se deshace la ultima atencion
 void deshacer(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     if (atendidos.empty()) { cout << "Nada que deshacer" << endl; return; }
     Expediente e = atendidos.top();
     atendidos.pop();
-    // El expediente vuelve al FRENTE: se arma una cola nueva
     queue<Expediente> nueva;
     nueva.push(e);
     while (!pendientes.empty()) { nueva.push(pendientes.front()); pendientes.pop(); }
@@ -67,7 +62,6 @@ void deshacer(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     mostrar(e);
 }
 
-// Se recibe una COPIA: recorrerla no altera la original
 void verPendientes(queue<Expediente> q) {
     cout << "Pendientes: " << q.size() << endl;
     while (!q.empty()) { mostrar(q.front()); q.pop(); }
