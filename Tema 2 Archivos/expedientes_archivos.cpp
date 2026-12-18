@@ -9,7 +9,6 @@ using namespace std;
 
 struct Expediente { int numero; string solicitante; string asunto; };
 
-// Lee un entero; repite si se escribe texto
 int leerEntero(const string &msg) {
     int x;
     cout << msg;
@@ -35,11 +34,9 @@ void mostrar(const Expediente &e) {
          << " | " << e.asunto << endl;
 }
 
-// ---------- ARCHIVOS ----------
 const string F_PEND = "pendientes.csv";
 const string F_ATEN = "atendidos.csv";
 
-// Las comas separan campos en el CSV, por eso se reemplazan
 string sinComas(string s) {
     for (char &c : s) if (c == ',') c = ';';
     return s;
@@ -59,12 +56,11 @@ bool convertir(const string &linea, Expediente &e) {
     return static_cast<bool>(n >> e.numero);
 }
 
-// ofstream sobrescribe: el archivo refleja el estado actual
 void guardar(queue<Expediente> q, stack<Expediente> p) {
     ofstream fp(F_PEND), fa(F_ATEN);
     if (!fp || !fa) { cout << "Error al guardar" << endl; return; }
     while (!q.empty()) { escribir(fp, q.front()); q.pop(); }
-    stack<Expediente> inv;  // para guardar del mas antiguo al mas nuevo
+    stack<Expediente> inv; 
     while (!p.empty()) { inv.push(p.top()); p.pop(); }
     while (!inv.empty()) { escribir(fa, inv.top()); inv.pop(); }
 }
@@ -86,13 +82,11 @@ void cargar(queue<Expediente> &q, stack<Expediente> &p, int &correlativo) {
         }
 }
 
-// ios::app agrega al final: bitacora de todo lo ocurrido
 void bitacora(const string &accion, int numero) {
     ofstream f("bitacora.txt", ios::app);
     f << accion << " expediente " << numero << '\n';
 }
 
-// COLA (FIFO): el primer expediente que llega se atiende primero
 void registrar(queue<Expediente> &pendientes, int &correlativo) {
     Expediente e;
     e.numero = correlativo++;
@@ -103,7 +97,6 @@ void registrar(queue<Expediente> &pendientes, int &correlativo) {
     cout << "Registrado con el numero " << e.numero << endl;
 }
 
-// Sale de la cola y entra a la pila de atendidos
 void atender(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     if (pendientes.empty()) { cout << "No hay pendientes" << endl; return; }
     Expediente e = pendientes.front();
@@ -114,12 +107,11 @@ void atender(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     mostrar(e);
 }
 
-// PILA (LIFO): se deshace la ultima atencion
 void deshacer(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     if (atendidos.empty()) { cout << "Nada que deshacer" << endl; return; }
     Expediente e = atendidos.top();
     atendidos.pop();
-    // El expediente vuelve al FRENTE: se arma una cola nueva
+    
     queue<Expediente> nueva;
     nueva.push(e);
     while (!pendientes.empty()) { nueva.push(pendientes.front()); pendientes.pop(); }
@@ -129,7 +121,6 @@ void deshacer(queue<Expediente> &pendientes, stack<Expediente> &atendidos) {
     mostrar(e);
 }
 
-// Se recibe una COPIA: recorrerla no altera la original
 void verPendientes(queue<Expediente> q) {
     cout << "Pendientes: " << q.size() << endl;
     while (!q.empty()) { mostrar(q.front()); q.pop(); }
@@ -140,7 +131,6 @@ void verAtendidos(stack<Expediente> p) {
     while (!p.empty()) { mostrar(p.top()); p.pop(); }
 }
 
-// Busqueda secuencial en un archivo
 bool buscarEn(const string &archivo, int numero) {
     ifstream f(archivo);
     string linea;
@@ -161,7 +151,7 @@ int main() {
     queue<Expediente> pendientes;
     stack<Expediente> atendidos;
     int correlativo = 1, op;
-    cargar(pendientes, atendidos, correlativo);  // recupera lo guardado
+    cargar(pendientes, atendidos, correlativo);
     do {
         cout << "\n=== EXPEDIENTES ADMINISTRATIVOS ===\n"
              << "1. Registrar\n2. Atender siguiente\n3. Deshacer atencion\n"
